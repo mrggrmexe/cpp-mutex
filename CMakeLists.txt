@@ -10,9 +10,9 @@ if(BUILD_TESTING)
     find_package(Catch2 3 REQUIRED)
     find_package(Threads REQUIRED)
 
-    add_executable(mutex_tests tests/atomic_wait.cpp)
+    add_executable(mutex_tests tests/atomic_wait.cpp tests/basic.cpp)
     target_link_libraries(mutex_tests PRIVATE mutex Catch2::Catch2WithMain Threads::Threads)
 
     include(Catch)
-    catch_discover_tests(mutex_tests)
+    catch_discover_tests(mutex_tests PROPERTIES TIMEOUT 5)
 endif()
