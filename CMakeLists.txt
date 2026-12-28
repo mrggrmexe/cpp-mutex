@@ -16,6 +16,7 @@ if(BUILD_TESTING)
         tests/notification.cpp
         tests/exclusion.cpp
         tests/blocking.cpp
+        tests/stress.cpp
     )
     target_link_libraries(mutex_tests PRIVATE mutex Catch2::Catch2WithMain Threads::Threads)
 
