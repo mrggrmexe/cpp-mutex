@@ -9,15 +9,21 @@ class Mutex {
  public:
   void Lock() {
     std::uint32_t expected = kUnlocked;
-    while (!state_.compare_exchange_weak(expected, kLocked,
-                                        std::memory_order_acquire,
-                                        std::memory_order_relaxed)) {
-      expected = kUnlocked;
+    if (state_.compare_exchange_strong(expected, kLocked,
+                                       std::memory_order_acquire,
+                                       std::memory_order_relaxed)) {
+      return;
+    }
+
+    while (state_.exchange(kContended, std::memory_order_acquire) != kUnlocked) {
+      state_.wait(kContended, std::memory_order_relaxed);  // Ожидание
     }
   }
 
   void Unlock() {
-    state_.store(kUnlocked, std::memory_order_release);
+    if (state_.exchange(kUnlocked, std::memory_order_release) == kContended) {
+      state_.notify_one();  // Пробуждение
+    }
   }
 
  private:
