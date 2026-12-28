@@ -7,8 +7,18 @@ namespace stdlike {
 
 class Mutex {
  public:
-  void Lock();    // Захват
-  void Unlock();  // Освобождение
+  void Lock() {
+    std::uint32_t expected = kUnlocked;
+    while (!state_.compare_exchange_weak(expected, kLocked,
+                                        std::memory_order_acquire,
+                                        std::memory_order_relaxed)) {
+      expected = kUnlocked;
+    }
+  }
+
+  void Unlock() {
+    state_.store(kUnlocked, std::memory_order_release);
+  }
 
  private:
   enum State : std::uint32_t {
